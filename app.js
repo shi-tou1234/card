@@ -1,6 +1,6 @@
 // app.js
 App({
-  onLaunch(options) {
+  onLaunch() {
     // 初始化云开发环境
     if (wx.cloud) {
       wx.cloud.init({
@@ -14,13 +14,12 @@ App({
     }
 
     // 初始化存储
-    const savedData = wx.getStorageSync('emergencyCard');
-    if (savedData) {
-      this.globalData.cardData = savedData;
+    try {
+      this.globalData.cardData = wx.getStorageSync('emergencyCard') || null;
+    } catch {
+      wx.showToast({ title: '本地卡片读取失败', icon: 'none' });
     }
-    
-    // 处理扫码进入的场景
-    this.handleScanScene(options);
+    // 冷启动也会触发 onShow，扫码只在该入口处理一次。
   },
 
   onShow(options) {
@@ -38,33 +37,38 @@ App({
     // scene=1049 手机相册选取小程序码
     const scanScenes = [1011, 1012, 1013, 1047, 1048, 1049];
     
-    if (scanScenes.includes(options.scene)) {
-      // 从 query 中获取数据
-      if (options.query && options.query.data) {
-        // 存储待显示的扫码数据
-        this.globalData.scannedData = options.query.data;
-        
-        // 延迟跳转，确保页面已加载
-        setTimeout(() => {
-          wx.navigateTo({
-            url: '/pages/scan/scan?data=' + options.query.data
-          });
-        }, 100);
-      }
-    }
+    clearTimeout(this.scanTimer);
+    if (!options || !scanScenes.includes(options.scene)) return;
+    // 微信已按页面路径打开扫码页时，无需再压入同一页面。
+    if ((options.path || '').replace(/^\//, '') === 'pages/scan/scan') return;
+    const query = options.query || {};
+    const key = query.d ? 'd' : 'data';
+    const value = query[key];
+    if (typeof value !== 'string' || !value) return;
+    const payload = value.trim().startsWith('{') ? encodeURIComponent(value) : value;
+    this.scanTimer = setTimeout(() => {
+      wx.navigateTo({
+        url: '/pages/scan/scan?' + key + '=' + payload,
+        fail: () => wx.showToast({ title: '无法打开卡片，请重试', icon: 'none' })
+      });
+    }, 100);
+  },
+
+  onHide() {
+    clearTimeout(this.scanTimer);
   },
 
   globalData: {
     cardData: null,
-    scannedData: null,
     // 小程序 AppID（发布时需要替换为真实的 AppID）
     appId: 'wx1234567890abcdef'
   },
 
   // 保存卡片数据
   saveCardData(data) {
-    this.globalData.cardData = data;
-    wx.setStorageSync('emergencyCard', data);
+    const snapshot = { ...data };
+    wx.setStorageSync('emergencyCard', snapshot);
+    this.globalData.cardData = snapshot;
   },
 
   // 获取卡片数据
@@ -74,7 +78,7 @@ App({
 
   // 清除卡片数据
   clearCardData() {
-    this.globalData.cardData = null;
     wx.removeStorageSync('emergencyCard');
+    this.globalData.cardData = null;
   }
 });

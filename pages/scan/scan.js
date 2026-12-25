@@ -5,7 +5,6 @@ Page({
   },
 
   onLoad(options) {
-    console.log('Scan page options:', options);
     
     // 支持两种参数格式：
     // 1. d=压缩格式 (新格式，用于小程序扫码)
@@ -28,7 +27,6 @@ Page({
       const jsonStr = decodeURIComponent(encodedData);
       const compactData = JSON.parse(jsonStr);
       
-      console.log('Compact data:', compactData);
       
       // 解析联系人信息
       let c1Name = '', c1Phone = '', c2Name = '', c2Phone = '';
@@ -58,10 +56,9 @@ Page({
         c2_phone: c2Phone
       };
       
-      console.log('Parsed cardData:', cardData);
       this.setData({ cardData });
     } catch (e) {
-      console.error('解析压缩数据失败:', e);
+      console.error('解析压缩数据失败:');
       this.showError('数据解析失败');
     }
   },
@@ -86,10 +83,9 @@ Page({
         c2_phone: rawData.contact2Phone || rawData.c2_phone || ''
       };
       
-      console.log('Parsed full cardData:', cardData);
       this.setData({ cardData });
     } catch (e) {
-      console.error('解析完整数据失败:', e);
+      console.error('解析完整数据失败:');
       this.showError('数据解析失败');
     }
   },
