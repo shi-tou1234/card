@@ -221,8 +221,8 @@
 
     <!-- 提交按钮 -->
     <view class="button-group">
-      <button class="btn-primary" form-type="submit">生成应急卡</button>
-      <button class="btn-secondary" bindtap="clearForm">清空表单</button>
+      <button class="btn-primary" form-type="submit" disabled="{{saving}}" loading="{{saving}}">生成应急卡</button>
+      <button class="btn-secondary" bindtap="clearForm" disabled="{{saving}}">清空表单</button>
     </view>
   </form>
 

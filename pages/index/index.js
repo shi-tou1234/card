@@ -46,7 +46,6 @@ Page({
       onlyFromCamera: false,
       scanType: ['qrCode'],
       success: (res) => {
-        console.log('扫码结果:', res);
         try {
           // 解析二维码内容
           const result = res.result;
@@ -81,7 +80,7 @@ Page({
             icon: 'none'
           });
         } catch (e) {
-          console.error('解析二维码失败:', e);
+          console.error('解析二维码失败:');
           wx.showToast({
             title: '二维码格式错误',
             icon: 'none'
@@ -89,7 +88,6 @@ Page({
         }
       },
       fail: (err) => {
-        console.log('扫码取消或失败:', err);
       }
     });
   }

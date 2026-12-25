@@ -23,19 +23,14 @@ Page({
       return;
     }
     
-    this.setData({ cardData });
-    
-    // 延迟生成二维码，确保 canvas 已渲染
-    setTimeout(() => {
-      this.generateQRCode();
-    }, 500);
+    // 数据渲染完成后即可查询 canvas，无需固定等待。
+    this.setData({ cardData }, () => this.generateQRCode());
   },
 
   // 生成二维码
   generateQRCode() {
     const { cardData } = this.data;
     
-    console.log('Card data for QR:', cardData);
     
     // 精简数据，只保留必要字段（使用 form 页面保存的字段名格式）
     const essentialData = {
@@ -60,8 +55,6 @@ Page({
     const pagePath = '/pages/scan/scan';
     const qrContent = pagePath + '?d=' + encodedData;
     
-    console.log('QR Content:', qrContent);
-    console.log('QR Content length:', qrContent.length);
     
     // 提示用户
     this.setData({
@@ -111,8 +104,6 @@ Page({
 
   // 备用方案
   generateQRCodeFallback(content) {
-    console.log('Using fallback QR code generation');
-    console.log('QR Code content:', content);
     
     wx.showToast({
       title: '请使用微信开发者工具查看完整效果',

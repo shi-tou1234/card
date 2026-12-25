@@ -3,6 +3,7 @@ const app = getApp();
 
 Page({
   data: {
+    saving: false,
     formData: {
       name: '',
       age: '',
@@ -34,7 +35,7 @@ Page({
       }
       
       this.setData({
-        formData: savedData,
+        formData: { ...savedData },
         bloodTypeIndex: bloodIndex
       });
     }
@@ -61,6 +62,7 @@ Page({
 
   // 提交表单
   submitForm() {
+    if (this.data.saving) return;
     const { formData } = this.data;
     
     // 验证必填项
@@ -83,21 +85,18 @@ Page({
       return;
     }
 
-    // 保存数据
-    app.saveCardData(formData);
-    
-    wx.showToast({
-      title: '保存成功',
-      icon: 'success',
-      duration: 1500
+    try {
+      app.saveCardData(formData);
+    } catch {
+      wx.showToast({ title: '未能保存，请检查存储空间', icon: 'none' });
+      return;
+    }
+    this.setData({ saving: true });
+    wx.navigateTo({
+      url: '/pages/preview/preview',
+      fail: () => wx.showToast({ title: '已保存，预览打开失败', icon: 'none' }),
+      complete: () => this.setData({ saving: false })
     });
-
-    // 跳转到预览页面
-    setTimeout(() => {
-      wx.navigateTo({
-        url: '/pages/preview/preview'
-      });
-    }, 1500);
   },
 
   // 清空表单
@@ -107,6 +106,12 @@ Page({
       content: '确定要清空所有填写的内容吗？',
       success: (res) => {
         if (res.confirm) {
+          try {
+            app.clearCardData();
+          } catch {
+            wx.showToast({ title: '清空失败，原卡片已保留', icon: 'none' });
+            return;
+          }
           this.setData({
             formData: {
               name: '',
@@ -125,7 +130,6 @@ Page({
             },
             bloodTypeIndex: 0
           });
-          app.clearCardData();
           wx.showToast({ title: '已清空', icon: 'success' });
         }
       }
